@@ -1,0 +1,247 @@
+<Window x:Class="RimLens.App.Views.SimpleModeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RimLens — 傻瓜换装与贴图工作室"
+        Width="1400" Height="860"
+        MinWidth="1080" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        Drop="OnWindowDrop"
+        DragOver="OnWindowDragOver"
+        KeyDown="OnWindowKeyDown">
+    <DockPanel Background="{StaticResource BgDarkBrush}">
+        <!-- Sleek Minimal Top Bar: Pick Mod + Switch Mode Only -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="RimLens" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0">
+                        <TextBlock.Foreground>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#38BDF8" Offset="0" />
+                                <GradientStop Color="#818CF8" Offset="1" />
+                            </LinearGradientBrush>
+                        </TextBlock.Foreground>
+                    </TextBlock>
+                    <Border Background="#1B2E4B" CornerRadius="10" Padding="8,2" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <TextBlock Text="傻瓜模式" Foreground="#7DD3FC" FontSize="11" FontWeight="SemiBold" />
+                    </Border>
+
+                    <Button Content="打开文件夹" Click="OnOpenFolder" Margin="0,0,8,0" ToolTip="打开单个 Mod 或开发目录（也可直接拖进窗口）" />
+                    <ComboBox x:Name="ModSourceCombo" Width="138" SelectionChanged="OnModSourceOrSearchChanged" Margin="0,0,6,0">
+                        <ComboBoxItem Content="全部 Mod" Tag="All" IsSelected="True" />
+                        <ComboBoxItem Content="Steam 创意工坊" Tag="工坊" />
+                        <ComboBoxItem Content="游戏本地 Mods" Tag="本地" />
+                        <ComboBoxItem Content="开发目录" Tag="开发" />
+                    </ComboBox>
+                    <TextBox x:Name="ModSearchBox" Width="130" Margin="0,0,6,0" ToolTip="搜 Mod 名字，按回车选中" TextChanged="OnModSourceOrSearchChanged" KeyDown="OnModSearchKeyDown" />
+                    <ComboBox x:Name="ModSelectorCombo" Width="230" DisplayMemberPath="DisplayWithSource" SelectionChanged="OnModSelectionChanged" Margin="0,0,6,0" />
+                    <Button Content="+ 叠加 Mod" Style="{StaticResource AccentButton}" Click="OnAddModToSession" Margin="0,0,10,0" ToolTip="把当前选中的 Mod 叠加加载进来，可同时加载 2 个、3 个甚至更多 Mod 一起换装和修改" />
+                    <TextBlock x:Name="StatusPillText" Text="正在准备..." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="🖼️ 贴图墙" Click="OnOpenTextureWall" Margin="0,0,6,0" ToolTip="一屏对比已加载 Mod 的所有贴图大小" />
+                    <Button Content="⚙️ 总设置" Click="OnOpenGlobalSettings" Margin="0,0,6,0" ToolTip="调整所有全局参数：路径、启动模式、刻度线、滚轮灵敏度、体检阈值、写入备份等" />
+                    <Button Content="🛠️ 专业模式" Click="OnSwitchToProMode" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Active Loaded Mods Pills Bar (Multi-Mod Session) -->
+        <Border DockPanel.Dock="Top" Background="#121620" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,5">
+            <DockPanel LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" Text="当前同时加载的 Mod：" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <WrapPanel x:Name="LoadedModsPillsPanel" DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- Clean 3-Column Studio Body -->
+        <Grid Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="310" MinWidth="250" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="300" MinWidth="260" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT CARD: Entity Mode Switcher + Pure Visual Wardrobe / Creature Picker -->
+            <Border Grid.Column="0" Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="12">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <!-- 3-Entity Mode Switcher: Humanlike / Animal / Mechanoid -->
+                        <UniformGrid Columns="3" Margin="0,0,0,10">
+                            <Button x:Name="BtnEntityHuman" Content="👤 类人" Style="{StaticResource AccentButton}" Click="OnEntityModeClick" Tag="Human" Margin="0,0,3,0" Padding="4,5" FontSize="11.5" />
+                            <Button x:Name="BtnEntityAnimal" Content="🐾 动物" Click="OnEntityModeClick" Tag="Animal" Margin="2,0" Padding="4,5" FontSize="11.5" />
+                            <Button x:Name="BtnEntityMech" Content="🤖 机械族" Click="OnEntityModeClick" Tag="Mech" Margin="3,0,0,0" Padding="4,5" FontSize="11.5" />
+                        </UniformGrid>
+
+                        <TextBlock x:Name="LeftPanelTitle" Text="装备衣柜" FontSize="15" FontWeight="Bold" Margin="0,0,0,2" />
+                        <TextBlock x:Name="LeftPanelSub" Text="拖到小人身上或点一下就能穿上" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+
+                        <!-- Mechanoid Picker (visible only in Mech mode so user picks a Mech AND dresses it from wardrobe below!) -->
+                        <DockPanel x:Name="MechPickerRow" Visibility="Collapsed" Margin="0,0,0,6">
+                            <TextBlock Text="机械体:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0" FontSize="11.5" />
+                            <ComboBox x:Name="MechSelectorCombo" SelectionChanged="OnMechSelected" ToolTip="选择站在舞台中央的机械族本体，然后从下方衣柜给它试穿装备或武器" />
+                        </DockPanel>
+
+                        <StackPanel x:Name="WardrobeFilterStack">
+                            <ComboBox x:Name="LayerFilterCombo" SelectionChanged="OnWardrobeFilterChanged" Margin="0,0,0,6" ToolTip="按游戏装备层级筛选" />
+                            <ComboBox x:Name="CategoryFilterCombo" SelectionChanged="OnWardrobeFilterChanged" Margin="0,0,0,6" ToolTip="按游戏物品种类筛选" />
+                        </StackPanel>
+                        <TextBox x:Name="WardrobeSearchBox" ToolTip="搜名称..." TextChanged="OnWardrobeFilterChanged" />
+                    </StackPanel>
+
+                    <ListBox x:Name="WardrobeListBox"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             PreviewMouseLeftButtonDown="OnWardrobeMouseDown"
+                             PreviewMouseMove="OnWardrobeMouseMove"
+                             MouseLeftButtonUp="OnWardrobeMouseUp">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="120" Height="118" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" Margin="2" Cursor="Hand">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Bottom" Text="{Binding DisplayTitle}" FontSize="11.5" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+                                        <Border DockPanel.Dock="Top" Background="#162032" CornerRadius="4" Padding="5,1" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding ShortLayerLabel}" FontSize="9.5" Foreground="#7DD3FC" />
+                                        </Border>
+                                        <Image Source="{Binding Thumbnail}" Width="62" Height="62" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- CENTER CARD: Spotlight RPG Pawn Stage -->
+            <Border Grid.Column="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" ClipToBounds="True"
+                    AllowDrop="True" DragOver="OnStageDragOver" Drop="OnStageDrop">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.5,0.52" GradientOrigin="0.5,0.52" RadiusX="0.65" RadiusY="0.65">
+                        <GradientStop Color="#1B2436" Offset="0" />
+                        <GradientStop Color="#0D1119" Offset="1" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <Canvas x:Name="StageCanvas"
+                            Background="Transparent"
+                            MouseLeftButtonDown="OnCanvasMouseDown"
+                            MouseMove="OnCanvasMouseMove"
+                            MouseLeftButtonUp="OnCanvasMouseUp"
+                            MouseWheel="OnCanvasMouseWheel" />
+
+                    <!-- Floating Top Capsule Controls -->
+                    <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="14"
+                            Background="#D9161B24" BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
+                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="◀" Click="OnRotateLeft" Padding="8,4" Margin="0,0,3,0" ToolTip="逆时针转身 (A / ←)" />
+                            <Button x:Name="BtnSouth" Content="南" Click="OnDirClick" Tag="south" Margin="0,0,3,0" Padding="8,4" Style="{StaticResource AccentButton}" />
+                            <Button x:Name="BtnNorth" Content="北" Click="OnDirClick" Tag="north" Margin="0,0,3,0" Padding="8,4" />
+                            <Button x:Name="BtnEast" Content="东" Click="OnDirClick" Tag="east" Margin="0,0,3,0" Padding="8,4" />
+                            <Button x:Name="BtnWest" Content="西" Click="OnDirClick" Tag="west" Margin="0,0,3,0" Padding="8,4" />
+                            <Button Content="▶" Click="OnRotateRight" Padding="8,4" Margin="0,0,10,0" ToolTip="顺时针转身 (D / →)" />
+
+                            <!-- Humanlike Backdrop Controls -->
+                            <StackPanel x:Name="HumanStageControls" Orientation="Horizontal" VerticalAlignment="Center">
+                                <ComboBox x:Name="BodyCombo" Width="88" SelectionChanged="OnStageOptionChanged" Margin="0,0,6,0" ToolTip="切换体型" />
+                                <ComboBox x:Name="BackdropCombo" Width="155" SelectionChanged="OnStageOptionChanged" Margin="0,0,6,0" ToolTip="切换当前 Mod 底图、全局种族体型库或自定义外星人底图" />
+                                <Button Content="🌐 扫全库种族" Click="OnScanGlobalRaceLibrary" Padding="7,4" FontSize="11.5" Margin="0,0,4,0" ToolTip="一键扫描你本地全部 1000+ Mod，每个外星人种族各存一套成年体型底图到标准库" />
+                                <Button Content="+ 自建种族" Click="OnManagePresets" Padding="7,4" FontSize="11.5" Margin="0,0,8,0" ToolTip="手动添加或管理你自己制作的新种族身体/头部贴图" />
+                                <Button Content="🎲 随机穿" Style="{StaticResource AccentButton}" Click="OnRandomOutfit" Padding="9,4" FontSize="11.5" Margin="0,0,8,0" />
+                                <CheckBox x:Name="NakedPreviewCheck" Content="裸体" Checked="OnStageOptionChanged" Unchecked="OnStageOptionChanged" Margin="0,0,7,0" />
+                            </StackPanel>
+
+                            <!-- Animal / Mechanoid Stage Controls -->
+                            <StackPanel x:Name="CreatureStageControls" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                                <ComboBox x:Name="LifeStageCombo" Width="110" SelectionChanged="OnLifeStageChanged" Margin="0,0,6,0" ToolTip="切换动物成长阶段（幼年 / 少年 / 成年）" />
+                                <ComboBox x:Name="CreatureVariantCombo" Width="82" SelectionChanged="OnStageOptionChanged" Margin="0,0,8,0" ToolTip="切换活体 / 雌性 / 骨架贴图">
+                                    <ComboBoxItem Content="活体" Tag="body" IsSelected="True" />
+                                    <ComboBoxItem Content="雌性" Tag="female" />
+                                    <ComboBoxItem Content="骨架" Tag="dessicated" />
+                                </ComboBox>
+                                <CheckBox x:Name="ShowHumanScaleRefCheck" Content="人类身高参照" IsChecked="True" Checked="OnStageOptionChanged" Unchecked="OnStageOptionChanged" Margin="0,0,8,0" ToolTip="在旁边站一个标准 1.5× 人类轮廓对比大小" />
+                            </StackPanel>
+
+                            <CheckBox x:Name="ShowRulerCheck" Content="刻度线" IsChecked="True" Checked="OnStageOptionChanged" Unchecked="OnStageOptionChanged" Margin="0,0,7,0" ToolTip="以人物为中心显示比例刻度辅助线" />
+                            <CheckBox x:Name="ShowBaselineCheck" Content="轮廓框" IsChecked="True" Checked="OnStageOptionChanged" Unchecked="OnStageOptionChanged" ToolTip="显示身体贴图有效像素轮廓框" />
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- Floating Bottom Hint & Opacity Pill -->
+                    <Border HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Margin="14"
+                            Background="#D9161B24" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,8">
+                        <DockPanel LastChildFill="False">
+                            <TextBlock x:Name="ActiveTransformText" DockPanel.Dock="Left"
+                                       Text="🖱️ 拖左侧装备到小人身上穿戴 · 左键拖动贴合 · 滚轮放大缩小（Shift+滚轮转武器）"
+                                       Foreground="#CBD5E1" FontSize="12" VerticalAlignment="Center" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="透明度" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <Slider x:Name="EquipOpacitySlider" Minimum="0.25" Maximum="1.0" Value="1.0" Width="95" ValueChanged="OnStageOptionChanged" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT CARD: RPG Paper-Doll Equipment Slots (RPG Style Inventory) + Worn Layer Stack -->
+            <Border Grid.Column="4" Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="12">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <DockPanel Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" Content="全脱" Click="OnClearAllLayers" Padding="9,3" FontSize="11.5" />
+                            <TextBlock x:Name="WornCountHeader" Text="RPG 装备栏 (0)" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="左键选槽位/筛衣柜 · 右键快速脱下 · 半透明=连体覆盖" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" TextWrapping="Wrap" />
+
+                        <!-- Dynamic Extensible RPG Paper-Doll Slots (auto-generated from actual Mod ApparelLayerDefs & BodyPartGroups) -->
+                        <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,6">
+                            <WrapPanel x:Name="RpgSlotsPanel" Orientation="Horizontal" />
+                        </ScrollViewer>
+
+                        <CheckBox x:Name="SmartReplaceCheck" Content="自动替换同层同部位冲突衣物" IsChecked="True" FontSize="11.5" Margin="0,2,0,4" />
+                        <TextBlock Text="已穿戴图层顺序（外 → 内）" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,2" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <UniformGrid Columns="2" Margin="0,0,0,6">
+                            <Button Content="📌 存套装" Click="OnSaveOutfitSnapshot" Margin="0,0,3,0" FontSize="11.5" />
+                            <Button Content="📂 恢复套装" Click="OnRestoreOutfitSnapshot" Margin="3,0,0,0" FontSize="11.5" />
+                        </UniformGrid>
+                        <UniformGrid Columns="2" Margin="0,0,0,6">
+                            <Button Content="▲ 上移" Click="OnMoveLayerUp" Margin="0,0,3,0" FontSize="11.5" />
+                            <Button Content="▼ 下移" Click="OnMoveLayerDown" Margin="3,0,0,0" FontSize="11.5" />
+                        </UniformGrid>
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <Button Content="还原位置" Click="OnResetSelectedLayer" Margin="0,0,3,0" FontSize="11.5" />
+                            <Button Content="脱下此件" Click="OnRemoveSelectedLayer" Margin="3,0,0,0" FontSize="11.5" />
+                        </UniformGrid>
+                        <UniformGrid Columns="2">
+                            <Button Content="📋 复制剪贴板" Click="OnCopySelectedXml" Margin="0,0,3,0" Padding="6,7" FontSize="11.5" ToolTip="一键复制合法 XML 参数到剪贴板" />
+                            <Button Content="💾 写入原 Mod" Style="{StaticResource AccentButton}" Click="OnSaveSelectedToModFile" Margin="3,0,0,0" Padding="6,7" FontSize="11.5" ToolTip="直接保存修改到该装备所在的原 Mod XML 文件（自动备份 .rimlens.bak）" />
+                        </UniformGrid>
+                    </StackPanel>
+
+                    <ListBox x:Name="WornLayersListBox" SelectionChanged="OnWornLayerSelected">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,2">
+                                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsVisible}" Checked="OnLayerVisibilityChanged" Unchecked="OnLayerVisibilityChanged" Margin="0,0,8,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding TransformSummary}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

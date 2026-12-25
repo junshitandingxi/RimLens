@@ -1,0 +1,36 @@
+<Window x:Class="RimLens.App.Views.ComparisonWallWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RimLens — 同类批量比例对比墙（统一世界比例尺）"
+        Width="1120" Height="760"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="分类筛选：" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox x:Name="CategoryCombo" Width="165" SelectionChanged="OnFilterChanged">
+                        <ComboBoxItem Content="全部有贴图 Def" Tag="All" IsSelected="True" />
+                        <ComboBoxItem Content="武器 (Weapon)" Tag="Weapon" />
+                        <ComboBoxItem Content="服装与头盔 (Apparel)" Tag="Apparel" />
+                        <ComboBoxItem Content="🐾 动物 (Animal)" Tag="Animal" />
+                        <ComboBoxItem Content="🤖 机械族 (Mechanoid)" Tag="Mechanoid" />
+                        <ComboBoxItem Content="物品/食物 (Item)" Tag="Item" />
+                        <ComboBoxItem Content="建筑与植物" Tag="BuildingPlant" />
+                    </ComboBox>
+                    <CheckBox x:Name="OnlyAnomalyCheck" Content="仅看尺寸/比例异常" Margin="14,0,0,0" Checked="OnFilterChanged" Unchecked="OnFilterChanged" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="统一比例尺：" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource TextSecondaryBrush}" />
+                    <Slider x:Name="ZoomSlider" Minimum="56" Maximum="160" Value="96" Width="140" VerticalAlignment="Center" ValueChanged="OnZoomChanged" />
+                    <TextBlock x:Name="ZoomLabel" Text="96 px/格" VerticalAlignment="Center" Margin="8,0,0,0" Width="70" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="{StaticResource BgDarkBrush}" Padding="12">
+            <WrapPanel x:Name="CardsPanel" Orientation="Horizontal" />
+        </ScrollViewer>
+    </DockPanel>
+</Window>
